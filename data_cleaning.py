@@ -4,7 +4,7 @@ import numpy as np
 def load_and_audit_data(file_path):
     print("--- Starting Data Integrity Audit ---")
     # Load raw messy dataset
-    df = pd.read_csv(file_path)
+    df = pd.read_excel(file_path)
     
     print(f"Original Dataset Shape: {df.shape}")
     print("\nMissing values per column:")
@@ -31,6 +31,11 @@ def phase_1_strategic_imputation(df):
         mode_status = df['Status'].mode()[0]
         df['Status'] = df['Status'].fillna(mode_status)
         print(f"-> Imputed missing 'Status' using Mode: {mode_status}")
+
+    # 3. In your dataset, 'CouponCode' has 309 missing values. We fill it with a placeholder.
+    if 'CouponCode' in df.columns:
+        df['CouponCode'] = df['CouponCode'].fillna('NONE')
+        print("-> Imputed 309 missing 'CouponCode' fields with static string 'NONE'.")
         
     return df
 
@@ -66,10 +71,10 @@ def phase_3_speak_one_language(df):
         print("-> Cleaned string spaces, standardized casing, and unified regional name synonyms.")
 
     # 2. Enforce ISO 8601 Date Formats (YYYY-MM-DD)
-    if 'Timestamp' in df.columns:
-        df['Timestamp'] = pd.to_datetime(df['Timestamp'], errors='coerce')
+    if 'Date' in df.columns:
+        df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
         # Format explicitly to YYYY-MM-DD
-        df['Timestamp'] = df['Timestamp'].dt.strftime('%Y-%m-%d')
+        df['Date'] = df['Date'].dt.strftime('%Y-%m-%d')
         print("-> Standardized all date variants to strict ISO 8601 format (YYYY-MM-DD).")
         
     # 3. Handle Numeric Precision (2 decimal spots)
@@ -82,9 +87,9 @@ def phase_3_speak_one_language(df):
     return df
 
 def main():
-    # Replace 'raw_dataset.csv' with your actual input file name
-    input_file = "Dataset for Data Analytics.csv" 
-    output_file = "production_ready_gold_standard.csv"
+    # Replace 'raw_dataset.xlsx' with your actual input file name
+    input_file = "Dataset for Data Analytics.xlsx"
+    output_file = "production_ready_gold_standard.xlsx"
     
     try:
         data = load_and_audit_data(input_file)
@@ -93,7 +98,7 @@ def main():
         data = phase_3_speak_one_language(data)
         
         # Save output
-        data.to_csv(output_file, index=False)
+        data.to_excel(output_file, index=False)
         print(f"\n[SUCCESS] Production-Ready 'Gold Standard' Data exported successfully to: {output_file}")
         
     except FileNotFoundError:
